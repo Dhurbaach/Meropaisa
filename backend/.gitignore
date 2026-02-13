@@ -1,0 +1,14 @@
+//include file to ignore node modules and build files
+node_modules/
+dist/
+build/
+.env
+.DS_Store
+logs/
+*.log
+coverage/
+.idea/
+.vscode/
+*.env
+*.bak
+*.tmp
