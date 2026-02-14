@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/layouts/AuthLayout';
 import Input from '../components/inputs/Input';
 import ProfilePhotoSelector from '../components/inputs/ProfilePhotoSelector';
+import { API_PATHS } from '../utils/apiPaths';
+import axiosInstance from '../utils/axiosinstance';
+import { UserContext } from '../context/userContext';
+import uploadImage from '../utils/uploadImage';
 
 export default function Register() {
 
@@ -13,12 +17,14 @@ export default function Register() {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
 
+    const { updateUser } = useContext(UserContext);
+
     const validateEmail = (email) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailRegex.test(email);
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!fullName || !password) {
@@ -41,7 +47,32 @@ export default function Register() {
         setError("");
 
         //Signup api call
-        navigate('/login');
+        try {
+            //upload image if present
+            if (profilepic) {
+                const imgUploadRes = await uploadImage(profilepic);
+                profileImageUrl = imgUploadRes.imageUrl || "";
+            }
+
+            const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
+                fullName,
+                email,
+                password,
+                profileImageUrl
+            });
+            const { token, user } = response.data;
+            if (token) {
+                localStorage.setItem("token", token);
+                updateUser(user);
+                navigate("/dashboard");
+            }
+        } catch (error) {
+            if (error.response && error.response.data.message) {
+                setError(error.response.data.message);
+            } else {
+                setError("An error occurred. Please try again later.");
+            }
+        }
     }
 
     return (

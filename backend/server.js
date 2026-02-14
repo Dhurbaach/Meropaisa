@@ -4,6 +4,7 @@ require('dotenv').config();
 const authRoute = require('./routes/authRoute');
 const incomeRoute = require('./routes/IncomeRoute');
 const expenseRoute = require('./routes/ExpenseRoute');
+const dashboardRoute = require('./routes/DashboardRoute');
 const connectDB = require('./db');
 const path = require('path');
 
@@ -25,7 +26,8 @@ connectDB();
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/income", incomeRoute);
-// app.use("/api/v1/expense", expenseRoute);
+app.use("/api/v1/expense", expenseRoute);
+app.use("/api/v1/dashboard", dashboardRoute);
 
 //Serve uploads folder
 app.use("/uploads", express.static(path.join(__dirname,"uploads")));

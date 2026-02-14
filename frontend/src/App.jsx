@@ -5,10 +5,12 @@ import Register from "./pages/Register";
 import Income from "./pages/Dashboard/Income";
 import Expense from "./pages/Dashboard/Expense";
 import { BrowserRouter as Router, Route, Routes,Navigate } from "react-router-dom";
+import UserProvider from "./context/userContext";
 
 
 export default function App() {
   return (
+    <UserProvider>
     <div >
       <Router> 
         <Routes>
@@ -21,6 +23,7 @@ export default function App() {
         </Routes>
       </Router>
     </div>
+    </UserProvider>
   )
 }
 

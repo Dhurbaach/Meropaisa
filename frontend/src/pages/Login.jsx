@@ -1,21 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState,useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import AuthLayout from '../components/layouts/AuthLayout';
 import Input from '../components/inputs/Input';
+import { API_PATHS } from '../utils/apiPaths';
+import axiosInstance from '../utils/axiosinstance';
+import { UserContext } from '../context/userContext';
 
 export default function Login() {
- const[email,setEmail]=useState("");
-  const[password,setPassword]=useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  
+  const {updateUser}= useContext(UserContext);
 
   const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit =  async (e) => {
     e.preventDefault();
 
     if (!validateEmail(email)) {
@@ -27,19 +31,38 @@ export default function Login() {
       return;
     }
 
-    if(password.length < 8) {
-        setError('Password must be at least 8 characters long.');
-        return;
-    }
+    // if (password.length < 8) {
+    //   setError('Password must be at least 8 characters long.');
+    //   return;
+    // }
     setError("");
-    // Simulate authentication
-    // localStorage.setItem('token', 'dummy-token');
-    navigate('/dashboard');
+    //Login API call
+    try {
+      const response = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
+        email,
+        password,
+      }
+      );
+      const { token, user } = response.data;
+
+      if (token) {
+        localStorage.setItem('token', token);
+        updateUser(user);
+        navigate('/dashboard');
+      }
+    } catch (error) {
+      if (error.response && error.response.data.message) {
+        setError(error.response.data.message);
+      } else {
+        setError('An error occurred. Please try again later.');
+      }
+    }
+
   };
 
   return (
     <AuthLayout>
-      <div className="lg:w-[70%] h-3/4 md:h-full flex flex-col justify-center">
+      <div className="lg:w-[70%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center">
         <h3 className="text-xl font-semibold text-black">Welcome Back</h3>
         <p className="text-xs text-slate-700 mt-[5px] mb-6">
           Please enter your details to login to your account.
@@ -50,7 +73,7 @@ export default function Login() {
             name="email"
             placeholder="abc@gmail.com"
             value={FormData.email}
-            onChange={({target}) => setEmail(target.value)}
+            onChange={({ target }) => setEmail(target.value)}
             label="Email Address"
           />
           <Input
@@ -58,7 +81,7 @@ export default function Login() {
             placeholder="Min 8 characters"
             name="password"
             value={FormData.password}
-            onChange={({target}) => setPassword(target.value)}
+            onChange={({ target }) => setPassword(target.value)}
             label="Password"
           />
           {error && <p className='text-red-500 text-xs pb-2.5'>{error}</p>}
